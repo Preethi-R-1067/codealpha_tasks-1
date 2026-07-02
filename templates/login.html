@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - MiniSocial{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5 col-lg-4">
+                <div class="auth-card glass-card">
+                    <div class="auth-header text-center">
+                        <i class="bi bi-chat-heart-fill auth-icon"></i>
+                        <h2>Welcome Back</h2>
+                        <p class="text-muted">Sign in to your account</p>
+                    </div>
+                    <form method="post" novalidate class="auth-form">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            {{ form.username }}
+                            {% if form.username.errors %}
+                            <div class="invalid-feedback d-block">{{ form.username.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Password</label>
+                            {{ form.password }}
+                            {% if form.password.errors %}
+                            <div class="invalid-feedback d-block">{{ form.password.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill btn-auth">Sign In</button>
+                    </form>
+                    <p class="text-center mt-4 mb-0">
+                        Don't have an account? <a href="{% url 'register' %}" class="auth-link">Sign Up</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }} - MiniSocial{% endblock %}
+
+{% block content %}
+<section class="profile-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="profile-card glass-card">
+                    <div class="profile-header">
+                        <img src="{{ profile.profile_picture.url }}" alt="{{ profile_user.username }}" class="profile-avatar">
+                        <div class="profile-info">
+                            <h2 class="profile-username">{{ profile_user.username }}</h2>
+                            <p class="profile-email text-muted"><i class="bi bi-envelope me-1"></i>{{ profile_user.email }}</p>
+                            <p class="profile-joined text-muted">
+                                <i class="bi bi-calendar3 me-1"></i>Joined {{ profile.created_at|date:"F Y" }}
+                            </p>
+                            {% if profile.bio %}
+                            <p class="profile-bio">{{ profile.bio }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="profile-actions">
+                            {% if is_own_profile %}
+                            <a href="{% url 'edit_profile' %}" class="btn btn-primary rounded-pill">
+                                <i class="bi bi-pencil me-1"></i>Edit Profile
+                            </a>
+                            {% else %}
+                            <form method="post" action="{% if is_following %}{% url 'unfollow' profile_user.username %}{% else %}{% url 'follow' profile_user.username %}{% endif %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn {% if is_following %}btn-outline-primary{% else %}btn-primary{% endif %} rounded-pill follow-btn">
+                                    <i class="bi {% if is_following %}bi-person-dash{% else %}bi-person-plus{% endif %} me-1"></i>
+                                    {% if is_following %}Unfollow{% else %}Follow{% endif %}
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">{{ profile.posts_count }}</span>
+                            <span class="stat-label">Posts</span>
+                        </div>
+                        <a href="{% url 'followers' profile_user.username %}" class="stat-item stat-link">
+                            <span class="stat-number">{{ profile.followers_count }}</span>
+                            <span class="stat-label">Followers</span>
+                        </a>
+                        <a href="{% url 'following' profile_user.username %}" class="stat-item stat-link">
+                            <span class="stat-number">{{ profile.following_count }}</span>
+                            <span class="stat-label">Following</span>
+                        </a>
+                    </div>
+                </div>
+
+                <h4 class="section-title mt-4 mb-3">
+                    <i class="bi bi-grid-3x3-gap me-2"></i>Posts
+                </h4>
+
+                {% if user_posts %}
+                <div class="profile-posts-grid">
+                    {% for post in user_posts %}
+                    <div class="profile-post-card glass-card">
+                        <div class="post-header">
+                            <span class="post-time text-muted small">{{ post.created_at|timesince }} ago</span>
+                            {% if is_own_profile %}
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-ghost" data-bs-toggle="dropdown">
+                                    <i class="bi bi-three-dots"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="{% url 'edit_post' post.pk %}">Edit</a></li>
+                                    <li>
+                                        <form method="post" action="{% url 'delete_post' post.pk %}" onsubmit="return confirm('Delete?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <p class="post-content">{{ post.content }}</p>
+                        {% if post.image %}
+                        <img src="{{ post.image.url }}" alt="Post" class="post-image rounded">
+                        {% endif %}
+                        <div class="post-meta">
+                            <span><i class="bi bi-heart-fill text-danger"></i> {{ post.likes_count }}</span>
+                            <span><i class="bi bi-chat"></i> {{ post.comments_count }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state glass-card text-center py-5">
+                    <i class="bi bi-camera display-4 text-muted"></i>
+                    <p class="text-muted mt-2">No posts yet.</p>
+                    {% if is_own_profile %}
+                    <a href="{% url 'create_post' %}" class="btn btn-primary rounded-pill btn-sm">Create your first post</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

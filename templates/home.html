@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - MiniSocial{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-content text-center">
+            <h1 class="hero-title">Welcome to <span class="gradient-text">MiniSocial</span></h1>
+            <p class="hero-subtitle">Share your moments, connect with friends, and discover amazing content.</p>
+            <a href="{% url 'create_post' %}" class="btn btn-hero">
+                <i class="bi bi-plus-lg me-2"></i>Create New Post
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="feed-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7 col-md-9">
+                {% if posts %}
+                    {% for post in posts %}
+                    <article class="post-card glass-card" data-post-id="{{ post.id }}">
+                        <div class="post-header">
+                            <a href="{% url 'profile' post.author.username %}" class="post-author">
+                                <img src="{{ post.author.profile.profile_picture.url }}" alt="{{ post.author.username }}" class="avatar">
+                                <div class="author-info">
+                                    <span class="author-name">{{ post.author.username }}</span>
+                                    <span class="post-time" data-timestamp="{{ post.created_at|date:'c' }}">{{ post.created_at|timesince }} ago</span>
+                                </div>
+                            </a>
+                            {% if post.author == user %}
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-ghost" data-bs-toggle="dropdown">
+                                    <i class="bi bi-three-dots"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="{% url 'edit_post' post.pk %}"><i class="bi bi-pencil me-2"></i>Edit</a></li>
+                                    <li>
+                                        <form method="post" action="{% url 'delete_post' post.pk %}" onsubmit="return confirm('Delete this post?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-trash me-2"></i>Delete</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="post-body">
+                            <p class="post-content">{{ post.content }}</p>
+                            {% if post.image %}
+                            <div class="post-image-wrapper">
+                                <img src="{{ post.image.url }}" alt="Post image" class="post-image">
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="post-actions">
+                            <form method="post" action="{% url 'like_post' post.pk %}" class="like-form d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-action like-btn {% if post.id in liked_post_ids %}liked{% endif %}" data-post-id="{{ post.pk }}">
+                                    <i class="bi {% if post.id in liked_post_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                                    <span class="like-count">{{ post.likes_count }}</span>
+                                </button>
+                            </form>
+                            <button class="btn-action comment-toggle-btn" data-bs-toggle="collapse" data-bs-target="#comments-{{ post.id }}">
+                                <i class="bi bi-chat"></i>
+                                <span>{{ post.comments_count }}</span>
+                            </button>
+                        </div>
+
+                        <div class="collapse" id="comments-{{ post.id }}">
+                            <div class="comments-section">
+                                {% for comment in post.comments.all %}
+                                <div class="comment-item">
+                                    <img src="{{ comment.author.profile.profile_picture.url }}" alt="{{ comment.author.username }}" class="comment-avatar">
+                                    <div class="comment-content">
+                                        <strong>{{ comment.author.username }}</strong>
+                                        <p>{{ comment.content }}</p>
+                                        <small class="text-muted">{{ comment.created_at|timesince }} ago</small>
+                                    </div>
+                                    {% if comment.author == user %}
+                                    <form method="post" action="{% url 'delete_comment' comment.pk %}" class="ms-auto">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-ghost text-danger"><i class="bi bi-x-lg"></i></button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                                {% empty %}
+                                <p class="text-muted small mb-2">No comments yet. Be the first!</p>
+                                {% endfor %}
+
+                                <form method="post" action="{% url 'add_comment' post.pk %}" class="comment-form mt-2">
+                                    {% csrf_token %}
+                                    <div class="input-group">
+                                        <input type="text" name="content" class="form-control comment-input" placeholder="Write a comment..." required>
+                                        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Post</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                {% else %}
+                <div class="empty-state glass-card text-center">
+                    <i class="bi bi-inbox display-1 text-muted"></i>
+                    <h3>No posts yet</h3>
+                    <p class="text-muted">Follow some users or create your first post to see content here.</p>
+                    <a href="{% url 'create_post' %}" class="btn btn-primary rounded-pill">Create Post</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

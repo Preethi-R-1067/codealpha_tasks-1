@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ list_type|title }} - {{ profile_user.username }}{% endblock %}
+
+{% block content %}
+<section class="profile-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="glass-card p-4">
+                    <h3 class="mb-4">
+                        <a href="{% url 'profile' profile_user.username %}" class="text-decoration-none">
+                            <i class="bi bi-arrow-left me-2"></i>
+                        </a>
+                        {{ profile_user.username }}'s {{ list_type|title }}
+                    </h3>
+
+                    {% if users_list %}
+                    <div class="users-list">
+                        {% for u in users_list %}
+                        <a href="{% url 'profile' u.username %}" class="user-result-card d-flex align-items-center mb-3">
+                            <img src="{{ u.profile.profile_picture.url }}" alt="{{ u.username }}" class="avatar me-3">
+                            <div>
+                                <strong>{{ u.username }}</strong>
+                                <p class="text-muted small mb-0">{{ u.profile.bio|truncatechars:60 }}</p>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-people display-4 text-muted"></i>
+                        <p class="text-muted mt-2">No {{ list_type }} yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

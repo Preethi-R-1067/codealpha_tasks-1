@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Search - MiniSocial{% endblock %}
+
+{% block content %}
+<section class="search-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="search-header text-center mb-4">
+                    <h2 class="gradient-text">Search</h2>
+                    <p class="text-muted">Find users and posts across MiniSocial</p>
+                </div>
+
+                <div class="search-bar glass-card mb-4">
+                    <form method="get" action="{% url 'search' %}">
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-transparent border-0">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            {{ form.query }}
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">Search</button>
+                        </div>
+                    </form>
+                </div>
+
+                {% if query %}
+                <div class="search-results">
+                    <h5 class="section-title mb-3"><i class="bi bi-people me-2"></i>Users</h5>
+                    {% if users_results %}
+                    <div class="row g-3 mb-4">
+                        {% for u in users_results %}
+                        <div class="col-md-6">
+                            <a href="{% url 'profile' u.username %}" class="user-result-card glass-card">
+                                <img src="{{ u.profile.profile_picture.url }}" alt="{{ u.username }}" class="avatar">
+                                <div>
+                                    <strong>{{ u.username }}</strong>
+                                    <p class="text-muted small mb-0">{{ u.email }}</p>
+                                </div>
+                                <i class="bi bi-chevron-right ms-auto"></i>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-4">No users found for "{{ query }}".</p>
+                    {% endif %}
+
+                    <h5 class="section-title mb-3"><i class="bi bi-file-text me-2"></i>Posts</h5>
+                    {% if posts_results %}
+                    {% for post in posts_results %}
+                    <div class="post-card glass-card mb-3">
+                        <div class="post-header">
+                            <a href="{% url 'profile' post.author.username %}" class="post-author">
+                                <img src="{{ post.author.profile.profile_picture.url }}" alt="{{ post.author.username }}" class="avatar">
+                                <div class="author-info">
+                                    <span class="author-name">{{ post.author.username }}</span>
+                                    <span class="post-time">{{ post.created_at|timesince }} ago</span>
+                                </div>
+                            </a>
+                        </div>
+                        <p class="post-content">{{ post.content }}</p>
+                        {% if post.image %}
+                        <img src="{{ post.image.url }}" alt="Post" class="post-image rounded">
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p class="text-muted">No posts found for "{{ query }}".</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - MiniSocial{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="auth-card glass-card">
+                    <div class="auth-header text-center">
+                        <i class="bi bi-person-plus-fill auth-icon"></i>
+                        <h2>Create Account</h2>
+                        <p class="text-muted">Join MiniSocial today</p>
+                    </div>
+                    <form method="post" novalidate class="auth-form" id="registerForm">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            {{ form.username }}
+                            {% if form.username.errors %}
+                            <div class="invalid-feedback d-block">{{ form.username.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                            <div class="invalid-feedback d-block">{{ form.email.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            {{ form.password1 }}
+                            {% if form.password1.errors %}
+                            <div class="invalid-feedback d-block">{{ form.password1.errors.0 }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">Min 8 characters. Avoid common passwords.</small>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Confirm Password</label>
+                            {{ form.password2 }}
+                            {% if form.password2.errors %}
+                            <div class="invalid-feedback d-block">{{ form.password2.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>
+                        {% endif %}
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill btn-auth">Create Account</button>
+                    </form>
+                    <p class="text-center mt-4 mb-0">
+                        Already have an account? <a href="{% url 'login' %}" class="auth-link">Sign In</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
